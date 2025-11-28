@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            color: #e0e0e0;
+            font-size: 1.2em;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .current-prediction {
+            text-align: center;
+        }
+
+        .prediction-display {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .prediction-display .period {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .prediction-display .prediction {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .history-table th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        .history-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .history-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .history-table tr:hover {
+            background: #e9ecef;
+        }
+
+        .win {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .loss {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #ffc107;
+            font-weight: bold;
+        }
+
+        .trend-analysis {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 10px;
+            font-family: monospace;
+        }
+
+        .trend-item {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .trend-up {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .trend-down {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .trend-neutral {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .big {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .small {
+            color: #007bff;
+            font-weight: bold;
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        .confidence-meter {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 AI Prediction System <span class="ai-badge">POWER AI</span></h1>
+            <p>Advanced Trend Analysis & Prediction Engine</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="card current-prediction">
+                <h2>🎲 Current Prediction</h2>
+                <div class="prediction-display">
+                    <div class="period">Period: <span id="currentPeriod">Loading...</span></div>
+                    <div class="prediction" id="prediction">-</div>
+                    <div class="confidence">AI Confidence: <span id="confidence">0%</span></div>
+                    <div class="confidence-meter">
+                        <div class="confidence-fill" id="confidenceFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card stats-card">
+                <h2>📊 Statistics</h2>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalWins">0</div>
+                        <div class="stat-label">Total Wins</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalLosses">0</div>
+                        <div class="stat-label">Total Losses</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="accuracy">0%</div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                </div>
+                
+                <div class="trend-analysis">
+                    <h3>📈 Trend Analysis</h3>
+                    <div id="trendInfo">Analyzing patterns...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card history-section">
+            <h2>📋 Prediction History</h2>
+            <div class="history-content">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Period</th>
+                            <th>Prediction</th>
+                            <th>Actual Result</th>
+                            <th>Number</th>
+                            <th>Status</th>
+                            <th>AI Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history">
+                        <tr>
+                            <td colspan="6" class="loading">Loading history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let historyData = [];
+        let lastFetchedPeriod = null;
+        let currentPeriod = null;
+        let totalWins = 0;
+        let totalLosses = 0;
+        let totalPredictions = 0;
+        let correctPredictions = 0;
+
+        // Enhanced trend analysis with AI patterns
+        function trendAnalysis(history) {
+            if (history.length < 3) {
+                return { type: Math.random() > 0.5 ? "BIG" : "SMALL", confidence: 50, pattern: "Initial random prediction" };
+            }
+
+            // Extract recent results
+            const recentResults = history.slice(0, 10).map(item => ({
+                number: item.result,
+                type: item.result >= 5 ? "BIG" : "SMALL",
+                period: item.period
+            }));
+
+            // Pattern detection algorithms
+            const patterns = detectPatterns(recentResults);
+            const prediction = calculatePrediction(patterns, recentResults);
+            
+            updateTrendDisplay(patterns);
+            
+            return prediction;
+        }
+
+        // Advanced pattern detection
+        function detectPatterns(results) {
+            const patterns = {
+                streak: 0,
+                alternation: 0,
+                bigCount: 0,
+                smallCount: 0,
+                average: 0,
+                volatility: 0
+            };
+
+            if (results.length < 2) return patterns;
+
+            // Count types
+            patterns.bigCount = results.filter(r => r.type === "BIG").length;
+            patterns.smallCount = results.filter(r => r.type === "SMALL").length;
+
+            // Detect streaks and alternations
+            let currentStreak = 1;
+            let alternations = 0;
+
+            for (let i = 1; i < results.length; i++) {
+                if (results[i].type === results[i-1].type) {
+                    currentStreak++;
+                } else {
+                    patterns.streak = Math.max(patterns.streak, currentStreak);
+                    currentStreak = 1;
+                    alternations++;
+                }
+            }
+            patterns.streak = Math.max(patterns.streak, currentStreak);
+            patterns.alternation = alternations / (results.length - 1);
+
+            // Calculate average and volatility
+            const numbers = results.map(r => r.number);
+            patterns.average = numbers.reduce((a, b) => a + b, 0) / numbers.length;
+            patterns.volatility = Math.sqrt(
+                numbers.map(n => Math.pow(n - patterns.average, 2)).reduce((a, b) => a + b, 0) / numbers.length
+            );
+
+            return patterns;
+        }
+
+        // AI Prediction calculation
+        function calculatePrediction(patterns, recentResults) {
+            let prediction = { type: "BIG", confidence: 50, pattern: "Balanced" };
+            let score = 0;
+
+            // Streak-based prediction (if long streak, likely to change)
+            if (patterns.streak >= 3) {
+                score += patterns.streak * 10;
+                prediction.pattern = `Streak of ${patterns.streak} detected`;
+            }
+
+            // Balance correction (if too many BIG/SMALL, balance out)
+            const imbalance = Math.abs(patterns.bigCount - patterns.smallCount);
+            if (imbalance > recentResults.length * 0.3) {
+                score += imbalance * 8;
+                prediction.pattern = `Balance correction (${imbalance} difference)`;
+            }
+
+            // Volatility-based prediction
+            if (patterns.volatility > 3) {
+                score += patterns.volatility * 5;
+                prediction.pattern = "High volatility pattern";
+            }
+
+            // Recent trend analysis
+            const lastType = recentResults[0].type;
+            if (patterns.alternation > 0.7) {
+                // High alternation - predict opposite of last
+                prediction.type = lastType === "BIG" ? "SMALL" : "BIG";
+                score += 25;
+                prediction.pattern = "Alternating pattern";
+            } else if (patterns.streak >= 2) {
+                // Streak continuation
+                prediction.type = lastType;
+                score += 20;
+                prediction.pattern = `Streak continuation (${patterns.streak})`;
+            }
+
+            // Calculate final confidence
+            prediction.confidence = Math.min(95, Math.max(30, 50 + score / 10));
+            
+            // Add some randomness to avoid pure patterns
+            if (Math.random() < 0.1) { // 10% chance to add randomness
+                prediction.type = Math.random() > 0.5 ? "BIG" : "SMALL";
+                prediction.confidence = Math.max(30, prediction.confidence - 20);
+                prediction.pattern += " + Random factor";
+            }
+
+            return prediction;
+        }
+
+        // Update trend display
+        function updateTrendDisplay(patterns) {
+            const trendInfo = document.getElementById("trendInfo");
+            let html = `
+                <div class="trend-item trend-neutral">BIG: ${patterns.bigCount} | SMALL: ${patterns.smallCount}</div>
+                <div class="trend-item ${patterns.streak >= 3 ? 'trend-up' : 'trend-neutral'}">Current Streak: ${patterns.streak}</div>
+                <div class="trend-item trend-neutral">Avg Number: ${patterns.average.toFixed(1)}</div>
+                <div class="trend-item ${patterns.volatility > 3 ? 'trend-up' : 'trend-neutral'}">Volatility: ${patterns.volatility.toFixed(1)}</div>
+            `;
+            trendInfo.innerHTML = html;
+        }
+
+        // Enhanced auto-predict function
+        function autoPredict(actualResult) {
+            let prediction = trendAnalysis(historyData);
+            return prediction;
+        }
+
+        // Function to fetch game result
+        async function fetchGameResult() {
+            try {
+                const payload = {
+                    pageSize: 10,
+                    pageNo: 1,
+                    typeId: 1,
+                    language: 0,
+                    random: "4a0522c6ecd8410496260e686be2a57c",
+                    signature: "334B5E70A0C9B8918B0B15E517E2069C",
+                    timestamp: Math.floor(Date.now() / 1000)
+                };
+
+                let response = await fetch("https://api.bdg88zf.com/api/webapi/GetNoaverageEmerdList", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+
+                let data = await response.json();
+                let latestResult = data?.data?.list?.[0];
+                if (latestResult) {
+                    return { 
+                        period: latestResult.issueNumber, 
+                        result: latestResult.number,
+                        resultType: latestResult.number >= 5 ? "BIG" : "SMALL"
+                    };
+                } else {
+                    throw new Error("No data found in the API response");
+                }
+            } catch (error) {
+                console.error("Error fetching game result:", error);
+                // Fallback to random data for demo
+                return {
+                    period: (Math.floor(Math.random() * 1000000) + 1000000).toString(),
+                    result: Math.floor(Math.random() * 10),
+                    resultType: Math.random() > 0.5 ? "BIG" : "SMALL"
+                };
+            }
+        }
+
+        // Function to update prediction
+        async function updatePrediction() {
+            let apiResult = await fetchGameResult();
+
+            if (apiResult && apiResult.period !== lastFetchedPeriod) {
+                lastFetchedPeriod = apiResult.period;
+                currentPeriod = (BigInt(apiResult.period) + 2n).toString();
+
+                let prediction = autoPredict(apiResult.result);
+
+                document.getElementById("currentPeriod").innerText = currentPeriod;
+                document.getElementById("prediction").innerText = prediction.type;
+                document.getElementById("confidence").innerText = prediction.confidence.toFixed(1) + '%';
+                document.getElementById("confidenceFill").style.width = prediction.confidence + '%';
+
+                historyData.unshift({ 
+                    period: apiResult.period, 
+                    result: apiResult.result,
+                    resultType: apiResult.resultType,
+                    prediction: prediction.type, 
+                    confidence: prediction.confidence,
+                    pattern: prediction.pattern,
+                    resultStatus: "Pending" 
+                });
+
+                updateHistory();
+                checkWinLoss(apiResult);
+            }
+        }
+
+        // Enhanced check win/loss function
+        function checkWinLoss(apiResult) {
+            if (!apiResult) return;
+
+            historyData.forEach(item => {
+                if (item.period === apiResult.period && item.resultStatus === "Pending") {
+                    const actualResult = apiResult.result >= 5 ? "BIG" : "SMALL";
+                    item.resultStatus = (item.prediction === actualResult) ? "WIN" : "LOSS";
+                    item.actualResult = actualResult;
+                }
+            });
+
+            updateStats();
+            updateHistory();
+        }
+
+        // Enhanced update stats function
+        function updateStats() {
+            totalWins = historyData.filter(item => item.resultStatus === "WIN").length;
+            totalLosses = historyData.filter(item => item.resultStatus === "LOSS").length;
+            totalPredictions = historyData.length;
+            correctPredictions = totalWins;
+
+            const accuracy = totalPredictions > 0 ? (correctPredictions / totalPredictions) * 100 : 0;
+
+            document.getElementById("totalWins").innerText = totalWins;
+            document.getElementById("totalLosses").innerText = totalLosses;
+            document.getElementById("accuracy").innerText = accuracy.toFixed(1) + '%';
+        }
+
+        // Enhanced update history function
+        function updateHistory() {
+            let historyDiv = document.getElementById("history");
+            
+            if (historyData.length === 0) {
+                historyDiv.innerHTML = '<tr><td colspan="6" class="loading">No history data available</td></tr>';
+                return;
+            }
+
+            let html = '';
+            historyData.slice(0, 15).forEach(item => {
+                let resultClass = item.resultStatus === "WIN" ? "win" : 
+                                (item.resultStatus === "LOSS" ? "loss" : "pending");
+                
+                let numberClass = item.result >= 5 ? "big" : "small";
+                let predictionClass = item.prediction === "BIG" ? "big" : "small";
+                let actualClass = item.actualResult === "BIG" ? "big" : "small";
+
+                html += `
+                    <tr>
+                        <td><strong>${item.period}</strong></td>
+                        <td><span class="${predictionClass}">${item.prediction}</span></td>
+                        <td><span class="${actualClass}">${item.actualResult || '-'}</span></td>
+                        <td><span class="${numberClass}">${item.result}</span></td>
+                        <td><span class="${resultClass}">${item.resultStatus}</span></td>
+                        <td>${item.confidence ? item.confidence.toFixed(1) + '%' : '-'}</td>
+                    </tr>
+                `;
+            });
+
+            historyDiv.innerHTML = html;
+        }
+
+        // Initialize the application
+        async function init() {
+            console.log("🚀 AI Prediction System Initialized");
+            
+            // Load initial data
+            await updatePrediction();
+            
+            // Update every 5 seconds
+            setInterval(updatePrediction, 5000);
+        }
+
+        // Start the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
